@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -18,10 +19,7 @@ type Movie struct {
 }
 
 func main() {
-	client := meilisearch.NewClient(meilisearch.ClientConfig{
-		Host:   "http://127.0.0.1:7700",
-		APIKey: "soulteary",
-	})
+	client := meilisearch.New("http://127.0.0.1:7700", meilisearch.WithAPIKey(os.Getenv("MEILI_MASTER_KEY")))
 
 	// 创建一个名为 'movies' 的索引，用来存储后续的数据
 	index := client.Index("movies")
@@ -46,7 +44,7 @@ func main() {
 
 	}
 
-	task, err := index.AddDocuments(documents)
+	task, err := index.AddDocuments(context.Background(), documents, nil)
 	if err != nil {
 		fmt.Println(err)
 		os.Exit(1)
